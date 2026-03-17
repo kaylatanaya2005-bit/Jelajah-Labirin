@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eksplorasi Labirin</title>
+
+<style>
+  body {
+    margin: 0;
+    background: black;
+    color: white;
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  h1 {
+    margin: 10px 0;
+    font-size: 20px;
+  }
+
+  canvas {
+    background: black;
+    border: 2px solid white;
+    touch-action: none;
+  }
+
+  #endScreen {
+    display: none;
+    text-align: center;
+    padding: 20px;
+  }
+
+  button {
+    margin-top: 20px;
+    padding: 10px 20px;
+    border: 1px solid white;
+    background: black;
+    color: white;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>Eksplorasi Labirin</h1>
+<canvas id="game"></canvas>
+
+<div id="endScreen">
+  <p>
+  “Bagaikan puzzle labirin ini, setiap orang punya jalur eksplorasi masing-masing untuk mencapai potensi maksimalnya. Siapkah kamu mencari jalur itu?”
+  </p>
+  <p><b>#EksplorasiPotensi</b></p>
+  <button onclick="restart()">Main Lagi</button>
+</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let size = Math.min(window.innerWidth, 400);
+canvas.width = size;
+canvas.height = size;
+
+const grid = 15;
+const tile = size / grid;
+
+// 1 = wall, 0 = path
+const maze = [
+[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+[1,0,0,0,1,0,0,0,0,0,1,0,0,0,1],
+[1,0,1,0,1,0,1,1,1,0,1,0,1,0,1],
+[1,0,1,0,0,0,0,0,1,0,0,0,1,0,1],
+[1,0,1,1,1,1,1,0,1,1,1,0,1,0,1],
+[1,0,0,0,0,0,1,0,0,0,1,0,0,0,1],
+[1,1,1,1,1,0,1,1,1,0,1,1,1,0,1],
+[1,0,0,0,1,0,0,0,1,0,0,0,1,0,1],
+[1,0,1,0,1,1,1,0,1,1,1,0,1,0,1],
+[1,0,1,0,0,0,1,0,0,0,1,0,1,0,1],
+[1,0,1,1,1,0,1,1,1,0,1,0,1,0,1],
+[1,0,0,0,1,0,0,0,1,0,0,0,1,0,1],
+[1,0,1,0,1,1,1,0,1,1,1,0,1,0,1],
+[1,0,1,0,0,0,0,0,0,0,1,0,0,0,1],
+[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+];
+
+let player = {x:1,y:1};
+
+// MULTIPLE EXIT
+const goals = [
+  {x:13,y:13},
+  {x:1,y:13},
+  {x:13,y:1}
+];
+
+function draw(){
+  ctx.clearRect(0,0,size,size);
+
+  for(let y=0;y<grid;y++){
+    for(let x=0;x<grid;x++){
+      if(maze[y][x]===1){
+        ctx.fillStyle="white";
+        ctx.fillRect(x*tile,y*tile,tile,tile);
+      }
+    }
+  }
+
+  // goals
+  ctx.fillStyle="gray";
+  goals.forEach(g=>{
+    ctx.fillRect(g.x*tile,g.y*tile,tile,tile);
+  });
+
+  // player
+  ctx.fillStyle="white";
+  ctx.fillRect(player.x*tile+tile*0.2,player.y*tile+tile*0.2,tile*0.6,tile*0.6);
+}
+
+function move(dx,dy){
+  let nx = player.x+dx;
+  let ny = player.y+dy;
+
+  if(maze[ny][nx]===0){
+    player.x=nx;
+    player.y=ny;
+  }
+
+  goals.forEach(g=>{
+    if(player.x===g.x && player.y===g.y){
+      finish();
+    }
+  });
+
+  draw();
+}
+
+function finish(){
+  canvas.style.display="none";
+  document.getElementById("endScreen").style.display="block";
+}
+
+function restart(){
+  location.reload();
+}
+
+// TOUCH CONTROL
+let startX=0,startY=0;
+
+canvas.addEventListener("touchstart",e=>{
+  startX=e.touches[0].clientX;
+  startY=e.touches[0].clientY;
+});
+
+canvas.addEventListener("touchend",e=>{
+  let dx=e.changedTouches[0].clientX-startX;
+  let dy=e.changedTouches[0].clientY-startY;
+
+  if(Math.abs(dx)>Math.abs(dy)){
+    if(dx>20) move(1,0);
+    else if(dx<-20) move(-1,0);
+  } else {
+    if(dy>20) move(0,1);
+    else if(dy<-20) move(0,-1);
+  }
+});
+
+// KEYBOARD (optional)
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowUp") move(0,-1);
+  if(e.key==="ArrowDown") move(0,1);
+  if(e.key==="ArrowLeft") move(-1,0);
+  if(e.key==="ArrowRight") move(1,0);
+});
+
+draw();
+</script>
+
+</body>
+</html>
